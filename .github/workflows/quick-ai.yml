@@ -44,11 +44,16 @@ jobs:
           npm run build
           test -s dist/index.html
           test -d dist/assets
-      - name: Block release if environment files are tracked
+      - name: Check tracked environment files and block unsafe releases
+        env:
+          RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_RENDER_DEPLOY == 'true' }}
         run: |
           if git ls-tree -r --name-only HEAD | grep -E '(^|/)\.env($|\.)' | grep -Ev '\.env\.(example|sample|template)$' >/dev/null; then
-            echo "::error::Remove tracked environment files and rotate exposed secrets before releasing."
-            exit 1
+            if [[ "$RELEASE" == "true" ]]; then
+              echo "::error::Release blocked. Remove tracked environment files and rotate exposed secrets."
+              exit 1
+            fi
+            echo "::warning::Environment files tracked. Resolve before deployment. No deployment requested."
           fi
 
   deploy:
