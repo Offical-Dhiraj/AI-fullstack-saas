@@ -17,156 +17,27 @@ An advanced Full Stack AI SaaS application built using the **PERN Stack** with m
 
 ---
 
-# 🛠️ Tech Stack
+## Run locally with Node 22
 
-## Frontend
+The React/Vite frontend and Express API use strict TypeScript. Use two terminals from the repository root. Copy each directory’s `.env.example` to `.env` and fill in the values before starting. The server expects a Neon database with the existing `creations` table and Clerk configured with the `premium` plan.
 
-* React.js
-* Vite
-* Tailwind CSS
-* React Router DOM
-* Axios
-* Clerk Authentication
-* React Hot Toast
+| Directory | Start | Check |
+| --- | --- | --- |
+| `Server` | `npm ci` then `npm run dev` | `npm run build` then `npm test` |
+| `client` | `npm ci` then `npm run dev` | `npm run lint` then `npm run build` |
 
-## Backend
+Open http://localhost:5173. The API listens on port 3000 by default. The smoke tests use dummy values and make no external service calls.
 
-* Node.js
-* Express.js
-* PostgreSQL / Neon DB
-* Clerk Backend Auth
-* Cloudinary
-* AI APIs (Gemini / OpenAI / Grok)
+## Deploy both projects on Vercel
 
----
+Import the same GitHub repository twice. Select a branch containing the TypeScript migration. Use Node 22 and the framework defaults for both projects.
 
-# 📁 Project Structure
+1. Set the API root to `Server` (capital S) and choose Express. Set the variables from [Server/.env.example](Server/.env.example) with fresh credentials. Use the frontend origin for `CLIENT_URL`, without a trailing slash. The API exports the Express app from `server.ts`. Only `local.ts` starts a listener.
+2. Set the frontend root to `client` and choose Vite. Set `VITE_BASE_URL` to the HTTPS API origin without `/api`. Set `VITE_CLERK_PUBLISHABLE_KEY` to the publishable key from the same Clerk instance. All VITE_ values are public.
+3. Confirm the assigned frontend domain in Clerk and update `CLIENT_URL` on the API if necessary. Redeploy after changing environment variables. Configure preview origins and credentials separately if using previews.
+4. Check `/health` on the API, refresh `/ai/write-article` on the frontend, then sign in and generate an article. Confirm it appears in your history. Uploads are limited to 4 MB.
 
-```bash
-AI-fullstack-saas/
-│
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   ├── context/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   │
-│   ├── package.json
-│   └── vite.config.js
-│
-├── Server/
-│   ├── config/
-│   │   ├── cloudinary.js
-│   │   └── db.js
-│   │
-│   ├── controllers/
-│   │   ├── aiController.js
-│   │   └── userController.js
-│   │
-│   ├── middlewares/
-│   │   └── auth.js
-│   │
-│   ├── routes/
-│   │   ├── aiRoutes.js
-│   │   └── userRoutes.js
-│   │
-│   ├── package.json
-│   └── server.js
-│
-├── .gitignore
-├── README.md
-└── package.json
-```
-
----
-
-# ⚙️ Environment Variables
-
-## Frontend `.env`
-
-```env
-VITE_BASE_URL=http://localhost:3000
-VITE_CLERK_PUBLISHABLE_KEY=your_clerk_key
-```
-
----
-
-## Backend `.env`
-
-```env
-PORT=3000
-
-DATABASE_URL=your_database_url
-
-CLERK_SECRET_KEY=your_clerk_secret
-
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-GEMINI_API_KEY=your_gemini_key
-OPENAI_API_KEY=your_openai_key
-```
-
----
-
-# 🚀 Installation & Setup
-
-## 1️⃣ Clone Repository
-
-```bash
-git clone https://github.com/Offical-Dhiraj/AI-fullstack-saas.git
-```
-
----
-
-## 2️⃣ Install Frontend Dependencies
-
-```bash
-cd client
-npm install
-```
-
----
-
-## 3️⃣ Install Backend Dependencies
-
-```bash
-cd ../Server
-npm install
-```
-
----
-
-# ▶️ Run Project
-
-## Start Backend
-
-```bash
-npm run server
-```
-
-OR
-
-```bash
-npm run dev
-```
-
----
-
-## Start Frontend
-
-```bash
-cd client
-npm run dev
-```
-
----
+Keep database credentials, Clerk secret, Groq key and Cloudinary credentials on the server only. Revoke any secret previously committed to Git. Do not reuse old values.
 
 # 🔥 Features Breakdown
 
@@ -223,10 +94,11 @@ Cloudinary is used for:
 
 ```bash
 /api/ai/generate-article
+/api/ai/generate-blog-title
 /api/ai/generate-image
-/api/ai/remove-background
-/api/ai/remove-object
-/api/ai/review-resume
+/api/ai/remove-image-background
+/api/ai/remove-image-object
+/api/ai/resume-review
 ```
 
 ---
@@ -238,36 +110,6 @@ Cloudinary is used for:
 /api/user/get-published-creations
 /api/user/toggle-like-creations
 ```
-
----
-
-# 📸 Screenshots
-
-Add your project screenshots here.
-
-```md
-![Home Page](./screenshots/home.png)
-![Dashboard](./screenshots/dashboard.png)
-```
-
----
-
-# 🚀 Deployment
-
-## Frontend
-
-* Vercel
-* Netlify
-
-## Backend
-
-* Render
-* Railway
-* VPS
-
-## Database
-
-* Neon PostgreSQL
 
 ---
 

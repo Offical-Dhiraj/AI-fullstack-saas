@@ -1,11 +1,15 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "dist/server.js",
   "type": "module",
   "scripts": {
-    "server": "nodemon server.js",
-    "start": "node server.js"
+    "server": "npm run dev",
+    "start": "node dist/local.js",
+    "dev": "tsx watch local.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test dist/test/smoke.js"
   },
   "keywords": [],
   "author": "",
@@ -13,18 +17,24 @@
   "description": "",
   "dependencies": {
     "@clerk/express": "^2.1.7",
-    "@google/genai": "^1.50.1",
-    "@google/generative-ai": "^0.24.1",
     "@neondatabase/serverless": "^1.1.0",
-    "axios": "^1.15.2",
     "cloudinary": "^2.9.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mongoose": "^9.5.0",
     "multer": "^2.1.1",
-    "nodemon": "^3.1.14",
     "openai": "^6.34.0",
     "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

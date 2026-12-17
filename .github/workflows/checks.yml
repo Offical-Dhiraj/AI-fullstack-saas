@@ -1,0 +1,26 @@
+name: TypeScript checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        folder: [client, Server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.folder }}/package-lock.json
+      - run: npm ci
+      - if: matrix.folder == 'client'
+        run: npm run lint
+      - run: npm run build
+      - if: matrix.folder == 'Server'
+        run: npm test
