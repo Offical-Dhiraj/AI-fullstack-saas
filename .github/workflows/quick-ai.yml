@@ -1,0 +1,75 @@
+name: Quick.ai frontend CI and CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quick-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            client
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install locked dependencies
+        working-directory: client
+        run: npm ci
+      - name: Run frontend tests when defined
+        working-directory: client
+        run: npm test --if-present
+      - name: Build Vite and check output
+        working-directory: client
+        env:
+          VITE_BASE_URL: ${{ vars.VITE_BASE_URL }}
+          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+        run: |
+          npm run build
+          test -s dist/index.html
+          test -d dist/assets
+      - name: Check tracked environment files and block unsafe releases
+        env:
+          RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_RENDER_DEPLOY == 'true' }}
+        run: |
+          if git ls-tree -r --name-only HEAD | grep -E '(^|/)\.env($|\.)' | grep -Ev '\.env\.(example|sample|template)$' >/dev/null; then
+            if [[ "$RELEASE" == "true" ]]; then
+              echo "::error::Release blocked. Remove tracked environment files and rotate exposed secrets."
+              exit 1
+            fi
+            echo "::warning::Environment files tracked. Resolve before deployment. No deployment requested."
+          fi
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.ENABLE_RENDER_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Request deployment of the checked commit on Render
+        env:
+          HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [[ "$HOOK" != https://api.render.com/deploy/*\?key=* ]]; then
+            echo "::error::Configure the Render frontend deploy hook secret."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 --output /dev/null \
+            --request POST "${HOOK}&ref=${GITHUB_SHA}"
+          echo "Deployment requested. Check the Render service for the final result."
